@@ -12,6 +12,7 @@ A powerful but tastefully minimal Neovim configuration in a single file. No thir
 - `tree-sitter` CLI: compiles Treesitter parsers
 - `node` / `npm`: most language servers and formatters are Node packages
 - `go`: Mason builds `gopls`, `gofumpt` and `revive` from source
+- JDK 25 at `~/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java` for JDTLS (projects may use a different JDK)
 - `wl-clipboard` (Wayland) or `xclip` (X11): system clipboard integration
 
 ## Installation
@@ -35,10 +36,12 @@ sudo pacman -S neovim tree-sitter-cli git ripgrep fzf fd go nodejs npm wl-clipbo
 **Language servers, linters and formatters** are managed via [Mason](https://github.com/mason-org/mason.nvim). To install everything this config uses in one go, run inside Neovim:
 
 ```vim
-:MasonInstall lua-language-server pyright bash-language-server typescript-language-server gopls clangd json-lsp yaml-language-server docker-language-server emmet-language-server tailwindcss-language-server rust-analyzer efm stylua ruff prettierd eslint_d fixjson shellcheck shfmt cpplint clang-format revive gofumpt hadolint
+:MasonInstall lua-language-server pyright bash-language-server typescript-language-server gopls clangd json-lsp yaml-language-server docker-language-server emmet-language-server tailwindcss-language-server rust-analyzer jdtls efm stylua ruff prettierd eslint_d fixjson shellcheck shfmt cpplint clang-format revive gofumpt hadolint
 ```
 
 Keep them up to date with `:Mason` then `U`.
+
+Mason installs tools separately for each `NVIM_APPNAME`. If you use `NVIM_APPNAME=nvim-lite`, run `:MasonInstall jdtls` in that Neovim instance even if it is installed for your default config.
 
 > **Rust:** `rustaceanvim` uses whichever `rust-analyzer` is on your `PATH`. Either the Mason install above or `rustup component add rust-analyzer` works.
 
@@ -50,6 +53,7 @@ Keep them up to date with `:Mason` then `U`.
 - Linting and formatting via `efm-langserver`, with format-on-save for every language in the table below except Markdown (so notes aren't rewritten on every save)
 - Per-project sessions: run `nvim` with no file arguments in a directory to reopen the files and splits you had last time there. Sessions are saved on exit and stored in `~/.local/share/nvim/session/`, not in your projects. `nvim somefile` opens normally and never overwrites the session
 - Rust support via `rustaceanvim`
+- Java support via `nvim-jdtls` (launched with the configured JDK 25 runtime)
 - Fuzzy finding via `fzf-lua`
 - File tree via `nvim-tree`
 - Git hunks, staging and blame via `mini.diff` and `mini.git`
@@ -79,6 +83,7 @@ Keep them up to date with `:Mason` then `U`.
 | Markdown | — | — / prettierd (manual only: `:lua vim.lsp.buf.format()`) |
 | Bash / sh | `bashls` | shellcheck / shfmt |
 | Go | `gopls` | revive / gofumpt |
+| Java | `jdtls` | — (JDTLS provides formatting) |
 | C / C++ | `clangd` | cpplint / clang-format |
 | Rust | `rust-analyzer` (via rustaceanvim) | — |
 | Dockerfile | `docker_language_server` | hadolint / — |

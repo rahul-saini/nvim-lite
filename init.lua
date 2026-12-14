@@ -158,6 +158,23 @@ vim.keymap.set("n", "<leader>ud", function()
 	vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 end, { desc = "Toggle diagnostics" })
 
+
+-- Java Language Server related keymaps.
+vim.keymap.set('n', 'gt', vim.lsp.buf.type_definition, { 
+  buffer = bufnr, 
+  desc = 'Go to type definition' 
+})
+
+vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, { 
+  buffer = bufnr, 
+  desc = 'Go to implementation' 
+})
+
+vim.keymap.set("n", "<S-l>", "<Cmd>BufferLineCycleNext<CR>", { desc = "Next buffer tab" })
+vim.keymap.set("n", "<S-h>", "<Cmd>BufferLineCyclePrev<CR>", { desc = "Prev buffer tab" })
+vim.keymap.set("n", "<leader>bp", "<Cmd>BufferLineTogglePin<CR>", { desc = "Pin buffer tab" })
+vim.keymap.set("n", "<leader>bd", "<Cmd>bdelete<CR>", { desc = "Close current buffer" })
+
 -- ============================================================================
 -- AUTOCMDS
 -- ============================================================================
@@ -278,6 +295,7 @@ vim.pack.add({
 	"https://github.com/JoosepAlviste/nvim-ts-context-commentstring",
 	-- Language Server Protocols
 	"https://www.github.com/neovim/nvim-lspconfig",
+	"https://github.com/mfussenegger/nvim-jdtls",
 	"https://github.com/mason-org/mason.nvim",
 	"https://github.com/creativenull/efmls-configs-nvim",
 	{
@@ -288,6 +306,8 @@ vim.pack.add({
 	"https://github.com/obsidian-nvim/obsidian.nvim",
 	"https://github.com/mrcjkb/rustaceanvim",
 	"https://github.com/christoomey/vim-tmux-navigator",
+  "https://github.com/akinsho/bufferline.nvim",
+  "https://github.com/folke/tokyonight.nvim",
 })
 
 -- ============================================================================
@@ -301,6 +321,7 @@ local setup_treesitter = function()
 		"vim",
 		"vimdoc",
 		"rust",
+		"java",
 		"c",
 		"cpp",
 		"c_sharp",
@@ -625,6 +646,43 @@ end, { desc = "Git blame/show" })
 
 require("mason").setup({})
 
+-- require("bufferline").setup({
+--   options = {
+--     mode = "buffers", -- Shows open buffers as tabs
+--     diagnostics = "nvim_lsp", -- Displays jdtls errors/warnings on each tab
+--     separator_style = "slant", -- Options: "slant", "padded_slant", "slope", "thin"
+--     show_buffer_close_icons = true,
+--     show_close_icon = false,
+--   },
+-- })
+
+require("tokyonight").setup({
+  style = "storm", -- Options: "storm", "moon", "night", "day"
+})
+
+vim.cmd.colorscheme("tokyonight")
+
+require("bufferline").setup({
+  options = {
+    mode = "buffers",
+    diagnostics = "nvim_lsp",
+    separator_style = "thin", -- Cleaner than "slant" in most terminals
+    indicator = {
+      style = "underline", -- Options: "icon" (vertical bar), "underline", "none"
+    },
+    tab_size = 20,
+    max_name_length = 22,
+    show_buffer_close_icons = true,
+    show_close_icon = false,
+    color_icons = true,
+    -- Adds a subtle icon next to the active tab
+    modified_icon = "●",
+    close_icon = "",
+    left_trunc_marker = "",
+    right_trunc_marker = "",
+  },
+})
+
 -- ============================================================================
 -- LSP, Linting, Formatting & Completion
 -- ============================================================================
@@ -801,6 +859,40 @@ vim.lsp.config("tailwindcss", {
 		if found then
 			on_dir(vim.fs.dirname(found))
 		end
+	end,
+})
+
+local jdtls_java_executable = vim.fn.expand("~/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java")
+vim.api.nvim_create_autocmd("FileType", {
+	group = augroup,
+	pattern = "java",
+	callback = function(args)
+		local root_dir = vim.fs.root(args.buf, {
+			"mvnw",
+			"gradlew",
+			"pom.xml",
+			"build.gradle",
+			"build.gradle.kts",
+			".git",
+		})
+		if not root_dir then
+			return
+		end
+
+		if vim.fn.executable("jdtls") == 0 then
+			vim.notify("jdtls not found. Install it with :MasonInstall jdtls", vim.log.levels.ERROR)
+			return
+		end
+		if vim.fn.executable(jdtls_java_executable) == 0 then
+			vim.notify("JDTLS Java executable not found: " .. jdtls_java_executable, vim.log.levels.ERROR)
+			return
+		end
+
+		require("jdtls").start_or_attach({
+			cmd = { "jdtls", "--java-executable=" .. jdtls_java_executable },
+			root_dir = root_dir,
+			capabilities = blink.get_lsp_capabilities(),
+		})
 	end,
 })
 

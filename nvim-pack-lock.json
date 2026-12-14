@@ -5,6 +5,10 @@
       "src": "https://github.com/saghen/blink.cmp",
       "version": "1.0.0 - 2.0.0"
     },
+    "bufferline.nvim": {
+      "rev": "655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3",
+      "src": "https://github.com/akinsho/bufferline.nvim"
+    },
     "efmls-configs-nvim": {
       "rev": "f145a2e8212a195d44c1430e76cbc96efb0afb08",
       "src": "https://github.com/creativenull/efmls-configs-nvim"
@@ -28,6 +32,10 @@
     "mini.nvim": {
       "rev": "24cf4ad5840f0d092e3d8296b17eaf7026bf27f3",
       "src": "https://www.github.com/echasnovski/mini.nvim"
+    },
+    "nvim-jdtls": {
+      "rev": "6e9d953f0b82bccdb834cfde0e893f3119c22592",
+      "src": "https://github.com/mfussenegger/nvim-jdtls"
     },
     "nvim-lspconfig": {
       "rev": "7d22e678970d95d8d18494ec389c52b07111c53a",
@@ -53,6 +61,10 @@
     "rustaceanvim": {
       "rev": "0257bfd737af5265647b2e50654481666372e6d5",
       "src": "https://github.com/mrcjkb/rustaceanvim"
+    },
+    "tokyonight.nvim": {
+      "rev": "d22bc9dfa46761758f9e6a92cec6b490a78f49f8",
+      "src": "https://github.com/folke/tokyonight.nvim"
     },
     "vim-tmux-navigator": {
       "rev": "fb217852efb294a50a10507fc8d53709696b6e23",
